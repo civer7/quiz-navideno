@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1226">
+<title>Quiz navideño</title>
+<style>
+:root{--ink:#0a2620;--panel:#134034;--line:#2f6b58;--text:#f8fbf7;--muted:#b9d7c9;--red:#c81d31;--gold:#f4c95d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#06191a,#0c3329 70%,#10412f) fixed;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:10px 14px 56px}
+.lights{display:flex;justify-content:space-between;margin:0 -4px 6px;height:20px}
+.lights i{width:10px;height:14px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 10px var(--c);animation:tw 1.6s infinite alternate;animation-delay:var(--d)}
+@keyframes tw{from{opacity:.3}to{opacity:1}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:0}.brand i{color:var(--gold);font-style:normal}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:16px;padding:20px;margin:14px 0}
+h2{margin:0 0 8px;font-size:1.3rem;letter-spacing:-.01em}
+p{margin:6px 0}.muted{color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:var(--text);font-size:17px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{width:100%;margin-top:12px;padding:14px 18px;border:0;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer;background:var(--red);color:#fff}
+.btn.go{background:var(--gold);color:#2a1a00}.btn:disabled{opacity:.5;cursor:not-allowed}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:#ffffff1a;color:var(--muted)}
+.pin{display:flex;gap:8px;margin:10px 0}
+.pin span{flex:1;max-width:80px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:clamp(1.6rem,8vw,3rem);font-weight:800;font-variant-numeric:tabular-nums;background:var(--red);color:#fff;border:3px solid #ffffff55}
+.pin span:nth-child(3n+2){background:#1c8a5a}.pin span:nth-child(3n){background:var(--gold);color:#2a1a00}
+.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.qr img{width:190px;max-width:100%;border:10px solid #fff;border-radius:10px;background:#fff}
+.qr a{color:#a9e8ff;overflow-wrap:anywhere}
+.bar{height:8px;background:var(--ink);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar div{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--red) 0 10px,#fff 10px 20px);transition:width .4s}
+.qtext{font-size:clamp(1.4rem,4.5vw,2rem);font-weight:800;line-height:1.2;letter-spacing:-.02em;margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.opt{display:flex;gap:12px;align-items:center;min-height:84px;padding:14px 16px;border:0;border-radius:12px;color:#fff;font:700 1.1rem/1.25 system-ui,sans-serif;text-align:left;width:100%}
+button.opt{cursor:pointer}.opt b{font-size:1.4rem;opacity:.85}
+.o0{background:#c81d31}.o1{background:#2a56c8}.o2{background:#b06d08}.o3{background:#1c8a5a}
+.opt.dim{opacity:.3}.opt.right{outline:4px solid #fff}
+.win{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:800;color:var(--gold);margin:4px 0}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.line.me{background:#ffffff14;border-radius:8px}.line:last-child{border-bottom:0}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:18px 0 6px}
+.step{flex:1;max-width:190px;text-align:center}.step b{display:block;overflow-wrap:anywhere}
+.block{margin-top:8px;border-radius:10px 10px 0 0;display:flex;justify-content:center;padding-top:8px;font-size:1.8rem;font-weight:800;color:#2a1a00;background:#cfd8dc}
+.s1 .block{height:120px;background:var(--gold)}.s2 .block{height:90px}.s3 .block{height:64px;background:#d9a066}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:#fff;color:#111;padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:620px){.cols,.opts{grid-template-columns:1fr}.opt{min-height:68px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<div class="top"><h1 class="brand">🎄 Quiz <i>navideño 2026</i></h1><button class="ghost" id="soundBtn" type="button" aria-pressed="false">Música: activar</button></div>
+
+<section id="start" class="cols">
+  <div class="card"><h2>Unirme a una partida</h2><p class="muted">Pide el código de 6 dígitos al anfitrión o escanea su QR.</p>
+    <label for="code">Código de sala</label><input id="code" maxlength="6" inputmode="numeric" autocomplete="off">
+    <label for="name">Tu nombre</label><input id="name" maxlength="24" autocomplete="nickname">
+    <button class="btn go" type="button" onclick="join()">Unirme</button></div>
+  <div class="card"><h2>Organizar una partida</h2><p class="muted">Crea una sala, proyecta la pantalla y comparte el código. El primero en acertar se lleva los puntos completos y, ojo, el Grinch anda suelto.</p>
+    <button class="btn" type="button" onclick="create()">Crear sala</button></div>
+</section>
+
+<section id="play" hidden>
+  <div class="card">
+    <div class="meta"><span class="badge" id="role"></span><span class="muted" id="progress"></span></div>
+    <div class="pin" id="pin" aria-label="Código de sala"></div>
+    <div class="bar"><div id="bar"></div></div>
+    <div id="qrPanel" class="qr" hidden>
+      <img id="qrImage" alt="Código QR para unirse a la sala">
+      <div><p>Escanea para unirte o abre:</p><a id="joinLink" target="_blank" rel="noopener"></a>
+        <button class="ghost" type="button" onclick="copyLink()">Copiar enlace</button></div>
+    </div>
+  </div>
+  <div class="card" id="stage" aria-live="polite"></div>
+  <div class="card"><h2>Clasificación</h2><div id="board"></div></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>'"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const SHAPES=['▲','◆','●','■'];
+const S={room:'',token:'',host:false,rev:-1,timer:null,phase:'',number:-1,busy:false,sound:false,ctx:null,warned:false};
+
+/* ---------- sesión (permite recargar sin perder la sala) ---------- */
+const session={
+  load(){try{return JSON.parse(sessionStorage.getItem('quiz'))}catch{return null}},
+  save(){try{sessionStorage.setItem('quiz',JSON.stringify({room:S.room,token:S.token,host:S.host}))}catch{}},
+  clear(){try{sessionStorage.removeItem('quiz')}catch{}}
+};
+
+/* ---------- sonido ---------- */
+function tone(f,d=.14,type='sine',v=.1,delay=0){if(!S.sound)return;try{
+  S.ctx=S.ctx||new (window.AudioContext||window.webkitAudioContext)();if(S.ctx.state==='suspended')S.ctx.resume();
+  const t=S.ctx.currentTime+delay,o=S.ctx.createOscillator(),g=S.ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(S.ctx.destination);o.start(t);o.stop(t+d+.02)}catch{}}
+const SOUNDS={
+  click:()=>tone(700,.09,'sine',.06),
+  start:()=>{tone(440,.13,'triangle',.12);tone(660,.16,'triangle',.12,.16);tone(880,.28,'triangle',.12,.35)},
+  correct:()=>{tone(523,.12,'sine',.13);tone(659,.13,'sine',.13,.14);tone(784,.28,'sine',.13,.3)},
+  wrong:()=>{tone(260,.2,'sawtooth',.05);tone(190,.3,'sawtooth',.05,.22)},
+  finish:()=>[523,659,784,1046].forEach((n,i)=>tone(n,.35,'triangle',.11,i*.18))
+};
+$('soundBtn').onclick=()=>{S.sound=!S.sound;$('soundBtn').textContent=S.sound?'Silenciar':'Música: activar';$('soundBtn').setAttribute('aria-pressed',S.sound);music(S.sound);if(S.sound)SOUNDS.click()};
+
+/* ---------- red ---------- */
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
+async function api(path,opt){const r=await fetch('/api/'+path,opt);const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Error de conexión');e.status=r.status;throw e}return j}
+const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+
+async function create(){try{const j=await post('create',{});enter(j.code,j.token,true)}catch(e){toast(e.message)}}
+async function join(){const code=$('code').value.trim();try{const j=await post('join',{code,name:$('name').value});enter(code,j.token,false)}catch(e){toast(e.message)}}
+async function next(){try{await post('next',{code:S.room,token:S.token});poll()}catch(e){toast(e.message)}}
+async function closeQ(){try{await post('close',{code:S.room,token:S.token});poll()}catch(e){toast(e.message)}}
+async function answer(choice){if(S.busy)return;S.busy=true;try{const r=await post('answer',{code:S.room,token:S.token,choice});SOUNDS[r.correct?'correct':'wrong']();poll()}catch(e){toast(e.message);poll()}finally{S.busy=false}}
+
+function enter(room,token,host){
+  Object.assign(S,{room,token,host,rev:-1,phase:'',number:-1});session.save();
+  $('start').hidden=true;$('play').hidden=false;$('role').textContent=host?'Anfitrión':'Participante';
+  $('pin').innerHTML=[...room].map(d=>`<span>${d}</span>`).join('');
+  $('qrPanel').hidden=!host;if(host)updateQr();
+  poll();
+}
+function leave(msg){clearTimeout(S.timer);session.clear();S.room=S.token='';$('play').hidden=true;$('start').hidden=false;if(msg)toast(msg)}
+async function poll(){
+  clearTimeout(S.timer);if(!S.room)return;const room=S.room;
+  try{const s=await api(`state?code=${room}&rev=${S.rev}`,{headers:{'X-Token':S.token}});
+    if(room!==S.room)return;S.warned=false;if(!s.unchanged&&s.rev>S.rev){S.rev=s.rev;render(s)}}
+  catch(e){if(room!==S.room)return;if(e.status===404||e.status===403){leave('La sala ya no está disponible');return}if(!S.warned){toast('Reconectando…');S.warned=true}}
+  clearTimeout(S.timer);S.timer=setTimeout(poll,1200);
+}
+
+/* ---------- QR ---------- */
+function updateQr(){
+  const u=new URL(location.origin);u.searchParams.set('code',S.room);
+  $('qrImage').src='/api/qr?url='+encodeURIComponent(u);$('joinLink').href=u;$('joinLink').textContent=u;
+}
+function copyLink(){navigator.clipboard?.writeText($('joinLink').href).then(()=>toast('Enlace copiado'),()=>toast('No se pudo copiar'))}
+
+/* ---------- vistas ---------- */
+function options(q,{answerable=false,correct=null}={}){
+  return '<div class="opts">'+q.options.map((v,i)=>{
+    const cls=`opt o${i}`+(correct===null?'':i===correct?' right':' dim');
+    const inner=`<b aria-hidden="true">${SHAPES[i]}</b><span>${esc(v)}</span>`;
+    return answerable?`<button class="${cls}" type="button" onclick="answer(${i})">${inner}</button>`:`<div class="${cls}">${inner}</div>`}).join('')+'</div>';
+}
+function podium(b){
+  const order=[1,0,2].filter(i=>b[i]);
+  return '<div class="podium">'+order.map(i=>`<div class="step s${i+1}"><b>${esc(b[i].name)}</b><span class="muted">${b[i].score} pts</span><div class="block">${i+1}</div></div>`).join('')+'</div>';
+}
+function render(s){
+  if(S.phase!==''&&(S.phase!==s.phase||S.number!==s.number)){
+    if(s.phase==='question')SOUNDS.start();
+    if(s.phase==='finished')SOUNDS.finish();
+    if(s.phase==='result'&&S.host)SOUNDS.correct();
+  }
+  S.phase=s.phase;S.number=s.number;
+  $('progress').textContent=`Pregunta ${s.number} de ${s.total} · ${s.board.length} jugador${s.board.length===1?'':'es'}`;
+  $('bar').style.width=(s.number/s.total*100)+'%';
+  $('board').innerHTML=s.board.map((p,i)=>`<div class="line${s.me&&p.name===s.me.name?' me':''}"><span>${i+1}. ${esc(p.name)}</span><b>${p.score} pts</b></div>`).join('')||'<p class="muted">Aún no hay jugadores.</p>';
+  let h='';
+  if(s.phase==='lobby'){
+    h='<h2>Esperando jugadores…</h2><p class="muted">'+(S.host?'Comparte el código o el QR. Cuando estén todos, inicia.':'Ya estás dentro. El anfitrión iniciará la partida.')+'</p>'
+      +(S.host?`<button class="btn go" type="button" onclick="next()" ${s.board.length?'':'disabled'}>Comenzar</button>`:'');
+  }else if(s.phase==='question'){
+    h=`<p class="qtext">${esc(s.question.question)}</p>`;
+    if(S.host)h+=options(s.question)+`<p class="muted">${s.answered_count} de ${s.board.length} han respondido</p><button class="btn" type="button" onclick="closeQ()">Cerrar pregunta</button>`;
+    else if(s.me.answered)h+='<p class="muted">Respuesta enviada. Esperando el resultado…</p>';
+    else h+=options(s.question,{answerable:true});
+  }else if(s.phase==='result'){
+    const mine=s.me&&s.winner===s.me.name;
+    h=`<p class="win">${s.winner?(mine?'¡Fuiste el más rápido! +1.000':'⚡ '+esc(s.winner)+' respondió primero'):'Nadie acertó'}</p>`
+      +`<p class="qtext">${esc(s.question.question)}</p>`+options(s.question,{correct:s.correct})
+      +(S.host?`<button class="btn go" type="button" onclick="next()">${s.number>=s.total?'Ver podio':'Siguiente pregunta'}</button>`:'<p class="muted">Esperando al anfitrión…</p>');
+  }else if(s.phase==='finished'){
+    h='<h2>Podio final</h2>'+podium(s.board)+'<button class="btn" type="button" onclick="leave()">Nueva partida</button>';
+  }
+  $('stage').innerHTML=h;
+}
+
+/* ---------- nieve y luces ---------- */
+(function(){
+  const c=$('snow'),x=c.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let w,h,f=[];
+  function size(){w=c.width=innerWidth;h=c.height=innerHeight;f=Array.from({length:Math.min(110,Math.round(w/12))},()=>({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*2.8,v:.4+Math.random()*1.1,d:Math.random()*6.28}))}
+  function draw(){x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.85)';
+    for(const p of f){p.d+=.01;p.y+=p.v;p.x+=Math.sin(p.d)*.5;if(p.y>h+5){p.y=-5;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+    if(!reduce)requestAnimationFrame(draw)}
+  size();draw();addEventListener('resize',()=>{size();if(reduce)draw()});
+  const cols=['#ff4d5e','#ffd166','#4ee3a0','#6ec6ff'];
+  $('lights').innerHTML=Array.from({length:Math.max(10,Math.round(innerWidth/38))},(_,i)=>`<i style="--c:${cols[i%4]};--d:${(i%5)*.3}s"></i>`).join('');
+})();
+
+/* ---------- música navideña (melodía tradicional sintetizada, sin archivos) ---------- */
+const NOTE={E:329.63,G:392,C:261.63,D:293.66,F:349.23};
+const SONG=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
+  ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2],['R',2]];
+const MUSIC={gain:null,timer:null};
+function ac(){S.ctx=S.ctx||new (window.AudioContext||window.webkitAudioContext)();if(S.ctx.state==='suspended')S.ctx.resume();return S.ctx}
+function playLoop(){
+  if(!S.sound||!MUSIC.gain)return;const ctx=ac(),beat=.4;let t=ctx.currentTime+.1;
+  for(const [n,b] of SONG){const d=b*beat;
+    if(n!=='R')[[1,'triangle',.5],[2,'sine',.15]].forEach(([m,type,v])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=NOTE[n]*m;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d*.95);
+      o.connect(g).connect(MUSIC.gain);o.start(t);o.stop(t+d)});
+    t+=d}
+  MUSIC.timer=setTimeout(playLoop,Math.max(0,(t-ctx.currentTime)*1000-100));
+}
+function music(on){
+  clearTimeout(MUSIC.timer);if(MUSIC.gain){MUSIC.gain.disconnect();MUSIC.gain=null}
+  if(on){const ctx=ac();MUSIC.gain=ctx.createGain();MUSIC.gain.gain.value=.12;MUSIC.gain.connect(ctx.destination);playLoop()}
+}
+
+/* ---------- arranque (se llama después de cargar fiesta.js y grinch.js) ---------- */
+function boot(){
+  const urlCode=new URLSearchParams(location.search).get('code');
+  if(urlCode)$('code').value=urlCode.replace(/[^0-9]/g,'').slice(0,6);
+  const saved=session.load();
+  if(saved&&saved.room&&(!urlCode||urlCode===saved.room))enter(saved.room,saved.token,saved.host);
+}
+</script>
+<script src="/static/fiesta.js"></script>
+<script src="/static/grinch.js"></script>
+<script>boot();</script>
+</body>
+</html>
