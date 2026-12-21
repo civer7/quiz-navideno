@@ -20,9 +20,10 @@ ROOM_TTL = 3 * 3600        # segundos sin actividad antes de borrar una sala
 MAX_ROOMS = 500
 MAX_PLAYERS = 100
 POINTS = 1000
-RETO_TIME = 5             # segundos del reto de la ruleta
+RETO_TIME = 15             # segundos del reto de la ruleta
 RETO_BONUS = 1500
 QUESTION_TIME = 10         # segundos para responder cada pregunta
+RESULT_TIME = 2            # segundos mostrando el resultado antes de pasar sola
 SPEED_BONUS = 500          # puntos extra máximos por responder rápido
 TOP_N = 5                  # la ruleta elige entre los N primeros
 ROULETTE_COUNT = 3         # ruletas sorpresa por partida, en momentos al azar
@@ -101,6 +102,10 @@ def is_host(g, token):
 
 def bump(g):
     g["rev"] += 1
+    if g["phase"] != "result":
+        g["rs"] = None
+    elif not g.get("rs"):
+        g["rs"] = time.time()    # momento en que se mostró el resultado
 
 
 def purge():
@@ -301,7 +306,7 @@ def answer():
             if first:
                 g["winner"] = p["name"]
         if all(x["answered"] for x in g["players"].values()):
-            g["phase"] = "result"   # todos respondieron: no hace falta esperar al anfitrión
+            g["phase"] = "result"   # todos respondieron: no hace falta esperar
         bump(g)
     return jsonify(correct=correct)
 
@@ -356,6 +361,13 @@ def state():
             bump(g)
         if g["phase"] == "reto" and time.time() - g["opened"] > RETO_TIME + 2:
             resolve_reto(g, None)    # se acabó el tiempo del reto
+            bump(g)
+        if g["phase"] == "result" and g.get("rs") and time.time() - g["rs"] >= RESULT_TIME:
+            # pasa sola a la siguiente pregunta (o a la ruleta, o al podio)
+            if g["index"] in g["roulette_at"] and g["index"] not in g["roulette_done"] and len(g["players"]) >= 2:
+                start_roulette(g)
+            else:
+                advance(g)
             bump(g)
         if request.args.get("rev") == str(g["rev"]):
             return jsonify(unchanged=True)
