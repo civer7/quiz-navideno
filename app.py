@@ -20,10 +20,10 @@ ROOM_TTL = 3 * 3600        # segundos sin actividad antes de borrar una sala
 MAX_ROOMS = 500
 MAX_PLAYERS = 100
 POINTS = 1000
-RETO_TIME = 10             # segundos del reto de la ruleta
+RETO_TIME = 15             # segundos del reto de la ruleta
 RETO_BONUS = 1500
-QUESTION_TIME = 15         # segundos para responder cada pregunta
-RESULT_TIME = 5            # segundos mostrando el resultado antes de pasar sola
+QUESTION_TIME = 10         # segundos para responder cada pregunta
+RESULT_TIME = 2            # segundos mostrando el resultado antes de pasar sola
 SPEED_BONUS = 500          # puntos extra máximos por responder rápido
 TOP_N = 5                  # la ruleta elige entre los N primeros
 ROULETTE_COUNT = 3         # ruletas sorpresa por partida, en momentos al azar
@@ -138,10 +138,13 @@ def advance(g):
 
 def start_roulette(g):
     top = ranking(g)[:TOP_N]
+    hist = g.setdefault("reto_hist", set())   # quienes ya tuvieron reto
+    pool = [kv for kv in top if kv[0] not in hist] or top
     g["roulette_done"].add(g["index"])
     q = RETOS[(len(g["roulette_done"]) - 1) % len(RETOS)]
-    g["reto"] = {"target": secrets.choice(top)[0], "candidates": [v["name"] for _, v in top],
+    g["reto"] = {"target": secrets.choice(pool)[0], "candidates": [v["name"] for _, v in top],
                  "passed": False, "q": q, "out": None}
+    hist.add(g["reto"]["target"])
     g["phase"] = "ruleta"
 
 
@@ -341,7 +344,9 @@ def pass_reto():
         top = [t for t, _ in ranking(g)[:TOP_N] if t != r["target"]] or [t for t in g["players"] if t != r["target"]]
         if not top:
             return fail("No hay a quién pasarlo", 409)
-        r["target"], r["passed"], g["opened"] = secrets.choice(top), True, time.time()
+        nuevos = [t for t in top if t not in g.setdefault("reto_hist", set())] or top
+        r["target"], r["passed"], g["opened"] = secrets.choice(nuevos), True, time.time()
+        g["reto_hist"].add(r["target"])
         bump(g)
     return jsonify(ok=True)
 
